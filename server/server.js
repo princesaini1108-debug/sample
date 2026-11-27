@@ -38,6 +38,10 @@ app.get("/", (req, res) => {
   res.json({ success: true, message: "API is running" });
 });
 
+app.get("/", (req, res) => {
+  res.send("NEW VERSION v2");
+});
+
 const PORT = process.env.PORT || 5000;
 connectDB()
   .then(seedSuperAdmin)

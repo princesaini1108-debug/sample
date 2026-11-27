@@ -22,6 +22,11 @@ app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// Root route (notFound se pehle)
+app.get('/', (req, res) => {
+  res.json({ success: true, message: 'API is running' });
+});
+
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
@@ -31,21 +36,14 @@ app.use('/api/playlists', require('./routes/playlistRoutes'));
 app.use('/api/moods', require('./routes/moodRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
+// Ye dono hamesha sabse last me
 app.use(notFound);
 app.use(errorHandler);
-
-app.get("/", (req, res) => {
-  res.json({ success: true, message: "API is running" });
-});
-
-app.get("/", (req, res) => {
-  res.send("NEW VERSION v2");
-});
 
 const PORT = process.env.PORT || 5000;
 connectDB()
   .then(seedSuperAdmin)
-  .then(() => app.listen(PORT, () => console.log(`BeatBox API running on http://localhost:${PORT}`)))
+  .then(() => app.listen(PORT, () => console.log(`BeatBox API running on port ${PORT}`)))
   .catch((err) => {
     console.error('Startup failed:', err.message);
     process.exit(1);

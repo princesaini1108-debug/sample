@@ -1,0 +1,19 @@
+PORT=5000
+NODE_ENV=development
+MONGO_URI=mongodb://127.0.0.1:27017/beatbox
+CLIENT_URL=http://localhost:5173
+
+# Long random string. Generate: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+JWT_SECRET=change_me_to_a_long_random_string
+JWT_EXPIRES_IN=1d
+
+# Spotify (https://developer.spotify.com/dashboard) - secret stays ONLY on the server
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+SPOTIFY_MARKET=IN
+
+# First super admin is created automatically on server start (if it does not exist)
+SUPERADMIN_NAME=Super Admin
+SUPERADMIN_USERNAME=superadmin
+SUPERADMIN_EMAIL=superadmin@beatbox.local
+SUPERADMIN_PASSWORD=ChangeMe@12345

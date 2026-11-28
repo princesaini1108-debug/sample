@@ -206,3 +206,70 @@ th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--li
   .player-embed { grid-template-columns: 1fr; }
   .embed-side { flex-direction: row; max-width: none; align-items: center; justify-content: space-between; text-align: left; }
 }
+
+/* ===== Home: chips, quick tiles, big cards ===== */
+.chips-bar { display: flex; gap: 8px; align-items: center; overflow-x: auto; padding: 10px 0 14px; scrollbar-width: none; }
+.chips-bar::-webkit-scrollbar { display: none; }
+.fchip { flex: none; background: #2a2a2a; padding: 8px 16px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.fchip:hover { background: #3a3a3a; }
+.fchip.on { background: var(--green); color: #000; }
+.me-chip { flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--green); color: #000; font-weight: 800; text-transform: uppercase; }
+.me-chip:hover { text-decoration: none; }
+.me-chip img { width: 100%; height: 100%; object-fit: cover; }
+
+.quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.tile { display: flex; align-items: center; gap: 10px; background: #ffffff14; border-radius: 6px; overflow: hidden; height: 56px; padding-right: 8px; min-width: 0; }
+.tile:hover { background: #ffffff26; text-decoration: none; }
+.tile img, .tile-ph { width: 56px; height: 56px; flex: none; object-fit: cover; }
+.tile img.round { width: 48px; height: 48px; border-radius: 50%; margin-left: 4px; }
+.tile-ph { display: grid; place-items: center; background: linear-gradient(135deg, #4a2fbd, #8fe3c9); }
+.tile strong { font-size: 13px; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+
+.row-scroll { scroll-snap-type: x proximity; }
+.row-scroll > * { scroll-snap-align: start; }
+.big-card { display: flex; flex-direction: column; gap: 2px; text-align: left; width: 100%; min-width: 0; }
+.big-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; margin-bottom: 8px; }
+.big-card:hover strong { text-decoration: underline; }
+.artist-card { background: transparent; align-items: center; text-align: center; padding: 8px; }
+.artist-card:hover { background: #ffffff10; }
+.artist-card img.round, .artist-card .round { width: 100%; max-width: 150px; }
+.mini-progress { display: none; }
+.desk-only { display: inline-flex; }
+
+@media (min-width: 721px) {
+  .quick { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .row-scroll { grid-auto-columns: 180px; }
+}
+
+/* ===== Mobile: floating mini player + nicer nav ===== */
+@media (max-width: 720px) {
+  :root { --player-h: 80px; }
+  .section-head h2 { font-size: 24px; font-weight: 800; }
+  .row-scroll { grid-auto-columns: 156px; }
+  .mood-grid, .mood-grid.big { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .artist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .player {
+    left: 8px; right: 8px;
+    bottom: calc(var(--nav-h) + 6px);
+    height: 56px; padding: 0 8px;
+    border: 0; border-radius: 10px;
+    background: var(--tint, #282828);
+    grid-template-columns: minmax(0, 1fr) auto; gap: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+    transition: background .4s;
+  }
+  .player-track img { width: 40px; height: 40px; border-radius: 4px; }
+  .player-meta strong { font-size: 14px; }
+  .player-meta > span { color: #ffffffb3; }
+  .player .progress, .player-right, .desk-only { display: none; }
+  .player-center .controls > :not(.play-btn) { display: none; }
+  .play-btn { width: 36px; height: 36px; }
+  .mini-progress { display: block; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; background: #ffffff33; border-radius: 2px; overflow: hidden; }
+  .mini-progress i { display: block; height: 100%; background: #fff; }
+  .player-embed { height: auto; padding: 6px; background: #181818; grid-template-columns: 1fr; }
+  .player-embed iframe { height: 80px; }
+
+  .bottom-nav { background: linear-gradient(to bottom, rgba(0, 0, 0, .75), #000 45%); border-top: 0; }
+  .bottom-nav a.active svg { stroke-width: 2.8; }
+}

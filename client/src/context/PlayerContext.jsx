@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
 import { getAccessToken, loadTokens, spotifyConfigured, startSpotifyLogin, disconnectSpotify } from '../utils/spotifyAuth';
-
+// import { addRecent } from '../utils/recent'
+import { addRecent } from '../utils/recent';
 const PlayerContext = createContext(null);
 export const usePlayer = () => useContext(PlayerContext);
 
@@ -96,7 +97,7 @@ export function PlayerProvider({ children }) {
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ uris: [t.uri] }),
     });
-    if (res.status === 204 || res.ok) { setTrack(t); setPosition(0); setDuration(t.durationMs || 0); return true; }
+    if (res.status === 204 || res.ok) { setTrack(t); addRecent(t); setPosition(0); setDuration(t.durationMs || 0); return true; }
     if (res.status === 403) flash('Playback was refused. Spotify Premium is required.');
     else if (res.status === 404) flash('Spotify player is not ready yet. Try again.');
     else flash(`Could not play this song (Spotify error ${res.status}).`);
@@ -106,7 +107,7 @@ export function PlayerProvider({ children }) {
   // play(track, list) - list = the queue (e.g. the artist's songs)
   const play = useCallback(async (t, list = [t]) => {
     // Spotify connect nahi hai: bina login ke embed player (30 sec preview) khol do
-    if (status !== 'ready') { setEmbed(t); return; }
+    if (status !== 'ready') { setEmbed(t); addRecent(t); return; }
     setEmbed(null);
     const idx = Math.max(0, list.findIndex((x) => x.id === t.id));
     queueRef.current = { list, index: idx };

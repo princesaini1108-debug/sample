@@ -5,13 +5,20 @@ import { useAuth } from '../context/AuthContext';
 import AddToPlaylist from './AddToPlaylist';
 import { fmtTime } from '../utils/format';
 
+// Song ke id se ek fixed rang banta hai (mobile mini player ka background)
+const tintFor = (id = '') => {
+  let h = 0;
+  for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `hsl(${h} 38% 24%)`;
+};
+
 export default function Player() {
   const p = usePlayer();
   const { user, isLiked, toggleLike } = useAuth();
   const t = p.track;
   const liked = t && isLiked(t.id);
+  const pct = p.duration ? Math.min(100, (p.position / p.duration) * 100) : 0;
 
-  // Spotify connect nahi hai: embed player (bina login ke 30 second preview)
   if (p.embed) {
     return (
       <footer className="player player-embed" aria-label="Music player">
@@ -33,7 +40,7 @@ export default function Player() {
   }
 
   return (
-    <footer className="player" aria-label="Music player">
+    <footer className="player" aria-label="Music player" style={{ '--tint': t ? tintFor(t.id) : '#282828' }}>
       {p.notice && (
         <div className="player-notice" role="status">
           {p.notice}
@@ -49,7 +56,7 @@ export default function Player() {
               <span>{(t.artists || []).map((a, i) => (<span key={a.id || i}>{i > 0 && ', '}{a.id ? <Link to={`/artist/${a.id}`}>{a.name}</Link> : a.name}</span>))}</span>
             </div>
             {user && <button className={`icon-btn ${liked ? 'on' : ''}`} onClick={() => toggleLike(t.id)} aria-label={liked ? 'Unlike' : 'Like'}><Heart size={18} fill={liked ? 'currentColor' : 'none'} /></button>}
-            <AddToPlaylist track={t} />
+            <AddToPlaylist track={t} className="icon-btn desk-only" />
           </>
         ) : (
           <div className="player-meta">
@@ -81,6 +88,8 @@ export default function Player() {
               <input type="range" min="0" max="1" step="0.01" value={p.volume} onChange={(e) => p.setVolume(Number(e.target.value))} aria-label="Volume" className="vol" />
             </>}
       </div>
+
+      <div className="mini-progress" aria-hidden="true"><i style={{ width: `${pct}%` }} /></div>
     </footer>
   );
 }

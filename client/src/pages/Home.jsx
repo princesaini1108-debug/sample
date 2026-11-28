@@ -41,15 +41,17 @@ export default function Home() {
 
   useEffect(() => {
     api.get('/artists').then((r) => setArtists(r.data.artists)).catch((e) => { setErr(errMsg(e)); setArtists([]); });
-    api.get('/moods').then((r) => setMoods(r.data.moods)).catch(() => {});
+    api.get('/moods').then((r) => setMoods(r.data.moods)).catch(() => { });
   }, []);
   useEffect(() => {
     if (!user) return;
-    api.get('/artists/recommendations/me').then((r) => setRecs(r.data.tracks)).catch(() => {});
-    api.get('/artists/following/me').then((r) => setFollowed(r.data.artists)).catch(() => {});
+    api.get('/artists/recommendations/me').then((r) => setRecs(r.data.tracks)).catch(() => { });
+    api.get('/artists/following/me').then((r) => setFollowed(r.data.artists)).catch(() => { });
   }, [user]);
 
   if (!artists) return <Loading />;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
 
   const hindi = artists.filter((a) => a.group === 'hindi');
   const english = artists.filter((a) => a.group === 'english');
@@ -76,6 +78,22 @@ export default function Home() {
         ))}
       </div>
       <ErrorBox message={err} />
+      {user && filter === 'all' && (
+        <div className="welcome">
+          <div>
+            <h1>Good {greet}, {user.name.split(' ')[0]}</h1>
+            <p>Pick up where you left off, or start with a mood.</p>
+            <div className="row gap wrap">
+              <Link to="/moods" className="btn btn-green">Pick a mood</Link>
+              <Link to="/library" className="btn btn-outline">Your Library</Link>
+            </div>
+          </div>
+          <div className="welcome-stats">
+            <div><strong>{user.likedSongs.length}</strong><span>Liked songs</span></div>
+            <div><strong>{followed.length}</strong><span>Artists followed</span></div>
+          </div>
+        </div>
+      )}
 
       {filter === 'all' && (
         <>

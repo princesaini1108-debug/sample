@@ -3,7 +3,7 @@ import { Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1, Volume2, 
 import { usePlayer } from '../context/PlayerContext';
 import { useAuth } from '../context/AuthContext';
 import AddToPlaylist from './AddToPlaylist';
-import { fmtTime, artistNames } from '../utils/format';
+import { fmtTime } from '../utils/format';
 
 export default function Player() {
   const p = usePlayer();
@@ -11,9 +11,35 @@ export default function Player() {
   const t = p.track;
   const liked = t && isLiked(t.id);
 
+  // Spotify connect nahi hai: embed player (bina login ke 30 second preview)
+  if (p.embed) {
+    return (
+      <footer className="player player-embed" aria-label="Music player">
+        <iframe
+          title={`Play ${p.embed.name}`}
+          src={`https://open.spotify.com/embed/track/${p.embed.id}?utm_source=generator&theme=0`}
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+        />
+        <div className="embed-side">
+          <span className="muted small">30-second preview. Connect Spotify for full songs.</span>
+          <div className="row gap">
+            <button className="btn btn-green btn-sm" onClick={p.connect}>Connect Spotify</button>
+            <button className="icon-btn" onClick={p.closeEmbed} aria-label="Close player"><X size={18} /></button>
+          </div>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="player" aria-label="Music player">
-      {p.notice && <div className="player-notice" role="status">{p.notice}<button className="icon-btn" onClick={p.dismissNotice} aria-label="Dismiss"><X size={14} /></button></div>}
+      {p.notice && (
+        <div className="player-notice" role="status">
+          {p.notice}
+          <button className="icon-btn" onClick={p.dismissNotice} aria-label="Dismiss"><X size={14} /></button>
+        </div>
+      )}
       <div className="player-track">
         {t ? (
           <>
@@ -27,7 +53,7 @@ export default function Player() {
           </>
         ) : (
           <div className="player-meta">
-            {p.status === 'ready' ? <span>Pick a song to start listening</span> : p.status === 'connecting' ? <span>Starting Spotify player…</span> : <span>Connect Spotify to play full songs</span>}
+            {p.status === 'ready' ? <span>Pick a song to start listening</span> : p.status === 'connecting' ? <span>Starting Spotify player…</span> : <span>Pick a song to hear a preview, or connect Spotify for full songs</span>}
           </div>
         )}
       </div>

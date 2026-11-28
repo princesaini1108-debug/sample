@@ -14,6 +14,7 @@ export function PlayerProvider({ children }) {
   const [status, setStatus] = useState(loadTokens() ? 'connecting' : 'disconnected'); // disconnected | connecting | ready | error
   const [notice, setNotice] = useState('');
   const [track, setTrack] = useState(null);
+  const [embed, setEmbed] = useState(null); // Spotify connect na ho to embed player (30 sec preview)
   const [playing, setPlaying] = useState(false); // ONLY set from real SDK state
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -36,7 +37,7 @@ export function PlayerProvider({ children }) {
       player.addListener('not_ready', () => { deviceRef.current = null; setStatus('connecting'); });
       player.addListener('initialization_error', () => { setStatus('error'); flash('This browser cannot play Spotify audio.'); });
       player.addListener('authentication_error', () => { disconnectSpotify(); setStatus('disconnected'); flash('Spotify sign-in expired. Connect Spotify again.'); });
-      player.addListener('account_error', () => { setStatus('error'); flash('Spotify Premium is required for playback in BeatBox.'); });
+      player.addListener('account_error', () => { setStatus('error'); flash('Spotify Premium is required for full playback in BeatBox.'); });
       player.addListener('playback_error', ({ message }) => flash(`Playback problem: ${message}`));
       player.addListener('player_state_changed', (s) => {
         if (!s) { setPlaying(false); return; }
@@ -74,7 +75,14 @@ export function PlayerProvider({ children }) {
     if (!spotifyConfigured()) { flash('Spotify is not configured. Add VITE_SPOTIFY_CLIENT_ID to client/.env'); return; }
     startSpotifyLogin();
   };
-  const disconnect = () => { playerRef.current?.disconnect(); playerRef.current = null; disconnectSpotify(); setStatus('disconnected'); setTrack(null); setPlaying(false); };
+  const disconnect = () => {
+    playerRef.current?.disconnect();
+    playerRef.current = null;
+    disconnectSpotify();
+    setStatus('disconnected');
+    setTrack(null);
+    setPlaying(false);
+  };
 
   const startTrack = async (t) => {
     const token = await getAccessToken();
@@ -97,7 +105,9 @@ export function PlayerProvider({ children }) {
 
   // play(track, list) - list = the queue (e.g. the artist's songs)
   const play = useCallback(async (t, list = [t]) => {
-    if (status !== 'ready') { flash(loadTokens() ? 'Spotify player is still starting. Try again in a few seconds.' : 'Connect Spotify to play full songs (Spotify Premium required).'); return; }
+    // Spotify connect nahi hai: bina login ke embed player (30 sec preview) khol do
+    if (status !== 'ready') { setEmbed(t); return; }
+    setEmbed(null);
     const idx = Math.max(0, list.findIndex((x) => x.id === t.id));
     queueRef.current = { list, index: idx };
     await startTrack(t);
@@ -137,7 +147,15 @@ export function PlayerProvider({ children }) {
   const cycleRepeat = () => setRepeat((r) => { const n = r === 'off' ? 'all' : r === 'all' ? 'one' : 'off'; modeRef.current.repeat = n; return n; });
 
   return (
-    <PlayerContext.Provider value={{ status, notice, track, playing, position, duration, volume, shuffle, repeat, connect, disconnect, play, toggle, next: () => next(false), prev, seek, setVolume, toggleShuffle, cycleRepeat, dismissNotice: () => setNotice('') }}>
+    <PlayerContext.Provider
+      value={{
+        status, notice, track, embed, playing, position, duration, volume, shuffle, repeat,
+        connect, disconnect, play, toggle, next: () => next(false), prev, seek, setVolume,
+        toggleShuffle, cycleRepeat,
+        closeEmbed: () => setEmbed(null),
+        dismissNotice: () => setNotice(''),
+      }}
+    >
       {children}
     </PlayerContext.Provider>
   );

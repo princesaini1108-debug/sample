@@ -74,7 +74,7 @@ h1, h2, h3 { line-height: 1.2; }
 .card img.round, .card .round { border-radius: 50%; }
 .ph { background: #333; display: grid; place-items: center; color: var(--muted); }
 .ph.sq.big { width: 200px; height: 200px; border-radius: 8px; }
-.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.clamp { display: -webkit-box;  -webkit-box-orient: vertical; overflow: hidden; }
 .artist-card { text-align: left; }
 .mood-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
 .mood-grid.big { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
@@ -197,3 +197,12 @@ th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--li
 .history-item:hover { background: #ffffff14; }
 .history-item a { flex: 1; display: flex; align-items: center; gap: 12px; padding: 10px 4px; color: var(--muted); }
 .history-item a:hover { color: #fff; text-decoration: none; }
+
+/* Embed player (bina Spotify connect ke) */
+.player-embed { grid-template-columns: minmax(0, 1fr) auto; }
+.player-embed iframe { width: 100%; height: 80px; border: 0; border-radius: 12px; }
+.embed-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 260px; text-align: right; }
+@media (max-width: 720px) {
+  .player-embed { grid-template-columns: 1fr; }
+  .embed-side { flex-direction: row; max-width: none; align-items: center; justify-content: space-between; text-align: left; }
+}

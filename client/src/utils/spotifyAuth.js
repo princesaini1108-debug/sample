@@ -1,6 +1,6 @@
 // Spotify Authorization Code flow with PKCE (no client secret in the browser)
 const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
-const REDIRECT = import.meta.env.VITE_SPOTIFY_REDIRECT_URI || `${window.location.origin}/callback`;
+const REDIRECT = `${window.location.origin}/callback`;
 const SCOPES = ['streaming', 'user-read-email', 'user-read-private', 'user-read-playback-state', 'user-modify-playback-state'].join(' ');
 const KEY = 'beatbox_spotify';
 
